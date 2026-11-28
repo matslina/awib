@@ -84,7 +84,7 @@ char *jump_past(char *prog) {
  */
 int run() {
   cell_t *p = buf;
-  cell_t *pmax = &buf[sizeof(buf)-1];
+  cell_t *pmax = &buf[sizeof(buf) / sizeof(buf[0]) - 1];
   char *ip = program;
   char *tmp;
   int c;
@@ -163,7 +163,7 @@ int run() {
 
     if( p>pmax ){
       fprintf(stderr,"Error: Pointer moved beyond memory area! (size=%zd)\n",
-	      sizeof(buf));
+	      sizeof(buf) / sizeof(buf[0]));
       return -1;
     }
     if( p<buf ){
@@ -208,9 +208,10 @@ int main(int argc, char *argv[]) {
   column = 0;
   for( i=0; (c=fgetc(prog_file))!=EOF && i<sizeof(program); ) {
     if(c=='<'||c=='>'||c==','||c=='.'||c=='-'||c=='+'||c=='['||c==']') {
-      program[i++] = c;
+      program[i] = c;
       linecolmap[i][0] = line;
       linecolmap[i][1] = column;
+      i++;
       column++;
     } else if( c=='\n') {
       column = 0;
